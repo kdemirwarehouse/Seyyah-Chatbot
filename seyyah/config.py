@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
+DATA_DIR = Path(os.environ.get("SEYYAH_DATA_DIR") or ROOT / "data")
 
 # dosya adındaki anahtar -> gösterim adı
 CITIES: dict[str, str] = {
@@ -34,6 +34,7 @@ class Settings:
     SEYYAH_LLM_MODEL        Kullanılacak model adı (zorunlu; anahtar tek başına yetmez, bayat model adı sabitlenmesin diye).
     SEYYAH_DAILY_LLM_CAP    Günlük toplam LLM isteği sınırı; aşılınca çevrimdışı moda düşer.
     SEYYAH_RATE_LIMIT       IP başına dakikada sohbet isteği.
+    SEYYAH_DATA_DIR         Veri klasörü (varsayılan: depo kökündeki data/; Docker'da /app/data).
     SEYYAH_CORS_ORIGINS     Virgülle ayrılmış izinli kaynaklar (varsayılan: *).
     """
 
