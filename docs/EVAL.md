@@ -30,13 +30,18 @@ Metrikler: **hit@k** (doğru kayıt ilk k sonuçta mı) ve **MRR** (doğru kayd�
 - **Gerçekçi beklenti `qa_hard` setidir:** sözcük tabanlı arama, sorudaki sözcükler kayıtta geçmiyorsa zorlanır. Niyet süzgeci bu sette **yardımcı olmadı** (hit@1 0.60 → 0.53); sorudaki bir kategori ipucu yanlışsa doğru kaydı eler.
 - 15 soruluk bir setle ±0.1'lik farklar istatistiksel olarak anlamlı değildir.
 
-## Başarısız örnekler (qa_hard)
+## Başarısız örnekler (qa_hard) ve gerçek nedenleri
 
-| Soru | Beklenen | Neden |
+Nedenler, her sorunun aranan terimleri ve süzgeçleri tek tek incelenerek doğrulandı:
+
+| Soru | Beklenen | Gerçek neden |
 |---|---|---|
-| "Bizans döneminden kalma yeraltı su deposu…" | Yerebatan Sarnıcı | "sarnıç" sözcüğü sorguda yok; anlam eşleşmesi gerekiyor |
-| "Sıcak su ile şifa arayanlar nereye gitmeli" | Golan Kaplıcaları | "kaplıca" ↔ "sıcak su" eş anlamı |
-| "Mısır'dan gelen ürünlerin satıldığı tarihi çarşı" | Mısır Çarşısı | "Mısır" ülke adı olarak değil, kayıtta çarşı adı olarak geçiyor |
+| "Bizans döneminden kalma yeraltı su deposu…" | Yerebatan Sarnıcı | **Sözcük uyumsuzluğu:** "sarnıç" sorguda yok; "kalma", "deposu" gibi genel sözcükler başka kayıtlarla eşleşiyor |
+| "Sıcak su ile şifa arayanlar nereye gitmeli" | Golan Kaplıcaları | **Sözcük uyumsuzluğu:** "kaplıca" ↔ "sıcak su" eş anlamı sözcük aramasıyla yakalanamaz |
+| "Yufka ile yapılan etli hamur işi" | Toros Böreği / Kokoşka | **Sözcük uyumsuzluğu:** "börek" sorguda yok |
+| "Mısır'dan gelen ürünlerin satıldığı tarihi çarşı" | Mısır Çarşısı | **Niyet süzgeci hatası:** düz aramada doğru kayıt **1. sırada**. "tarihi çarşı"daki *tarihi* sıfatı "tarih" kategorisi sanılıp arama yalnızca şehir tarihçelerine daraltıldı |
+
+Dördüncü satır, niyet süzgecinin bu sette neden yardımcı olmadığını açıklar: kural tabanlı kategori tahmini, sıfat olarak kullanılan "tarihi" gibi sözcüklerde yanılır. Bu bulgu üzerinde **ayar yapılmadı** (set ayar için kullanılmayacağı için); sonraki adım, süzgeci katı eleme yerine sıralamada ağırlık (boost) olarak kullanmaktır.
 
 ## Sonraki adım
 
