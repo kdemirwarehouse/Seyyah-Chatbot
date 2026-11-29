@@ -39,8 +39,9 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
+      # build önce: Next.js tip dosyalarını (next-env.d.ts, .next/types) üretir
       - run: npm run build
         env:
           NEXT_PUBLIC_API_URL: https://example.invalid
+      - run: npm run typecheck
+      - run: npm test
