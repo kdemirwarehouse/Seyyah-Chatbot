@@ -136,3 +136,25 @@ main.page { width: 100%; max-width: 920px; margin: 0 auto; padding: 24px clamp(1
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn.secondary { background: var(--accent-soft); color: var(--accent); }
 .hint { font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 8px; }
+
+.planner-form { display: grid; gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-top: 20px; }
+.field { display: grid; gap: 6px; }
+.field > span, .field legend { font-weight: 700; font-size: 0.9rem; }
+fieldset.field { border: 0; padding: 0; margin: 0; }
+.segmented { display: flex; flex-wrap: wrap; gap: 8px; }
+.segmented label { cursor: pointer; }
+.segmented input { position: absolute; opacity: 0; }
+.segmented span { display: inline-block; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-weight: 600; }
+.segmented input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.segmented input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.text-input { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--paper); width: 100%; }
+.plan { display: grid; gap: 16px; margin-top: 24px; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.day h2 { font-size: 1.2rem; margin-bottom: 10px; color: var(--accent); }
+.stop { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.stop:first-of-type { border-top: 0; }
+.stop .icon { font-size: 1.2rem; }
+.stop h3 { font-size: 1rem; }
+.stop p { font-size: 0.86rem; color: var(--muted); }
+.stop a { font-size: 0.82rem; font-weight: 600; }
+.badge-ref { font-size: 0.75rem; background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 0 6px; margin-left: 6px; font-weight: 700; }
