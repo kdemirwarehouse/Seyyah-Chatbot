@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import re
 from typing import AsyncIterator, Optional, Protocol
 
+from .chunking import split_sentences
 from .config import CATEGORIES, CITIES
 from .intent import detect_city, detect_days, wants_plan
 from .llm import LLMError, StreamEvent
@@ -45,7 +45,7 @@ def _pieces(text: str, size: int = 4) -> list[str]:
 
 
 def _first_sentences(text: str, limit: int = 320) -> str:
-    sentences = re.split(r"(?<=[.!?])\s+", text.strip())
+    sentences = split_sentences(text)
     out = ""
     for s in sentences:
         if out and len(out) + len(s) > limit:
