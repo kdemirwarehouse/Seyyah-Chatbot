@@ -17,3 +17,14 @@ def test_chunks_respect_limit_and_keep_all_text():
 def test_single_long_sentence_is_not_split():
     long = "kelime " * 300 + "."
     assert chunk_text(long, max_chars=100) == [long.strip()]
+
+
+def test_abbreviations_and_ordinals_do_not_split_sentences():
+    from seyyah.chunking import split_sentences
+
+    text = "Kent MÖ 334. yılında Makedonya'ya geçti. Sonra 19. yüzyılda büyüdü. Prof. Dr. Ali Bey kazıyı yönetti."
+    assert split_sentences(text) == [
+        "Kent MÖ 334. yılında Makedonya'ya geçti.",
+        "Sonra 19. yüzyılda büyüdü.",
+        "Prof. Dr. Ali Bey kazıyı yönetti.",
+    ]
