@@ -10,6 +10,12 @@ from .db import Database
 from .textnorm import fold, stem, tokens
 
 _CITY_WORDS = {fold(name) for name in CITIES.values()} | set(CITIES)
+# Aynı yerin farklı yazımları (Türkçe okunuş / özgün ad). Elle derlenmiş küçük bir tablo.
+VARIANTS = {
+    "olimpos": "olympos", "olympos": "olimpos",
+    "faselis": "phaselis", "phaselis": "faselis",
+    "patara": "patara", "likya": "lycia", "lycia": "likya",
+}
 TITLE_WEIGHT = 6.0  # başlıkta eşleşme, gövdeye göre 6 kat değerli
 
 
@@ -30,8 +36,11 @@ def build_match(query: str) -> Optional[str]:
     for tok in tokens(query):
         if tok in _CITY_WORDS or any(tok.startswith(c[:5]) and len(tok) > 5 for c in _CITY_WORDS):
             continue
-        s = stem(tok)
-        terms.append(f'"{s}"*' if len(s) >= 3 else f'"{s}"')
+        for variant in (tok, VARIANTS.get(tok)):
+            if not variant:
+                continue
+            s = stem(variant)
+            terms.append(f'"{s}"*' if len(s) >= 3 else f'"{s}"')
     return " OR ".join(dict.fromkeys(terms)) or None
 
 
