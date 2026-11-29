@@ -150,3 +150,12 @@ Araçlar: `search_guide_tool`, `plan_trip`, `list_cities`. Yanıtlar kaynak bağ
 | `SEYYAH_CORS_ORIGINS` | `*` | İzinli arayüz adresleri (virgülle) |
 | `SEYYAH_DATA_DIR` | `data/` | Veri klasörü |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | *(web)* API adresi |
+
+## Dağıtım: Railway + Vercel
+
+| Parça | Platform | Nasıl |
+|---|---|---|
+| **API** | Railway | Depoyu bağlayın; `railway.json` Dockerfile + `/health` kontrolünü ayarlar |
+| **Web** | Vercel | Depoyu içe aktarın, **Root Directory = `web`**, `NEXT_PUBLIC_API_URL` = Railway adresi |
+
+Adım adım rehber, ortam değişkenleri ve maliyet notları: **[docs/DEPLOY.md](docs/DEPLOY.md)**.
