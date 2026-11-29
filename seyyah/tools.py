@@ -55,3 +55,17 @@ def search_guide(ctx: ToolContext, query: str, city: Optional[str] = None, categ
     if not result.hits:
         return "Bu soru için kaynaklarda eşleşen bilgi bulunamadı."
     return "\n\n".join(_line(ctx, h) for h in result.hits)
+
+def plan_trip_tool(ctx: ToolContext, city: str, days: int = 2, interests: str = "") -> str:
+    if city not in CITIES:
+        return f"Desteklenen şehirler: {', '.join(CITIES)}."
+    plan = plan_trip(ctx.db, city, int(days), interests or "")
+    out = [f"{CITIES[city]} için {len(plan.days)} günlük plan taslağı ({plan.note})"]
+    for d in plan.days:
+        out.append(f"Gün {d.day}:")
+        out += [f"  - {_line(ctx, h)}" for h in d.places]
+        if d.food:
+            out.append(f"  - Yemek: {_line(ctx, d.food)}")
+    if plan.gift:
+        out.append(f"Hediyelik önerisi: {_line(ctx, plan.gift)}")
+    return "\n".join(out)
