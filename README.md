@@ -40,3 +40,35 @@
 | 🔍 **Türkçe arama** | ı/İ, ğ, ş katlama, kök yaklaşımı, cümle-duyarlı parçalama, SQLite FTS5 BM25 |
 | 🛡️ **Güvenlik** | Hız sınırı, günlük LLM kotası, girdi sınırları, HTML enjeksiyonuna karşı güvenli çıktı |
 | 🌗 **Arayüz** | Koyu/açık tema, klavye ve ekran okuyucu uyumu, mobil |
+
+## Hızlı başlangıç
+
+```bash
+git clone https://github.com/kdemirwarehouse/Seyyah-Chatbot.git
+cd Seyyah-Chatbot
+
+# 1) API  (anahtarsız çalışır → "kaynak modu")
+pip install -e .
+python -m seyyah serve            # http://localhost:8000  (Swagger: /docs)
+
+# 2) Arayüz
+cd web
+cp .env.example .env.local        # NEXT_PUBLIC_API_URL=http://localhost:8000
+npm install && npm run dev        # http://localhost:3000
+```
+
+Yalnızca API'yi Docker ile: `docker build -t seyyah . && docker run -p 8000:8000 seyyah`
+
+Terminalden: `python -m seyyah ask "Side antik kentinde ne görebilirim?"`
+
+### Yapay zekâ modunu açmak
+
+LLM modu, **anahtar ve model adı birlikte** verilince açılır (kodda sabit model adı yoktur):
+
+```bash
+export OPENAI_API_KEY=sk-...
+export SEYYAH_LLM_MODEL=<kullanmak-istediğiniz-model>
+# isteğe bağlı: OpenAI uyumlu başka sağlayıcı için
+export OPENAI_BASE_URL=https://.../v1
+python -m seyyah serve
+```
