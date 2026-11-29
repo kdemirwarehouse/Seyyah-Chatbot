@@ -30,8 +30,8 @@ class OpenAIClient:
     def __init__(
         self,
         api_key: str,
-        base_url: str = "https://api.openai.com/v1",
-        model: str = "gpt-4.1-mini",
+        base_url: str,
+        model: str,
         http: Optional[httpx.AsyncClient] = None,
         timeout: float = 45.0,
     ) -> None:
