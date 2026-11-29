@@ -69,3 +69,57 @@ def plan_trip_tool(ctx: ToolContext, city: str, days: int = 2, interests: str = 
     if plan.gift:
         out.append(f"Hediyelik önerisi: {_line(ctx, plan.gift)}")
     return "\n".join(out)
+
+TOOLS: dict[str, Callable[..., str]] = {
+    "search_guide": search_guide,
+    "plan_trip": plan_trip_tool,
+}
+
+TOOL_SCHEMAS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "search_guide",
+            "description": "Türkiye Kültür Portalı kaynaklarında gezilecek yer, yemek, hediyelik veya şehir tarihi ara.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Aranacak konu, ör. 'Side antik kenti'"},
+                    "city": {"type": "string", "enum": list(CITIES), "description": "İsteğe bağlı şehir"},
+                    "category": {"type": "string", "enum": list(CATEGORIES), "description": "İsteğe bağlı kategori"},
+                },
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "plan_trip",
+            "description": "Bir şehir için gün gün gezi planı taslağı çıkar (yerler, yemek, hediyelik).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "city": {"type": "string", "enum": list(CITIES)},
+                    "days": {"type": "integer", "minimum": 1, "maximum": 7},
+                    "interests": {"type": "string", "description": "İlgi alanları, ör. 'tarih, müze, deniz'"},
+                },
+                "required": ["city"],
+            },
+        },
+    },
+]
+
+
+def run_tool(ctx: ToolContext, name: str, arguments: str | dict) -> str:
+    """Model çıktısındaki araç çağrısını güvenle çalıştırır; hatalar modele metin olarak döner."""
+    fn = TOOLS.get(name)
+    if fn is None:
+        return f"Bilinmeyen araç: {name}"
+    try:
+        args: Any = json.loads(arguments) if isinstance(arguments, str) else dict(arguments)
+        if not isinstance(args, dict):
+            raise ValueError("argümanlar nesne olmalı")
+        return fn(ctx, **args)
+    except (ValueError, TypeError) as exc:
+        return f"Araç çağrısı geçersiz: {exc}"
