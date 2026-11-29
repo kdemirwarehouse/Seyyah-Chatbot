@@ -85,3 +85,51 @@ def offline_answer(question: str, history: list[dict], ctx: ToolContext) -> str:
         n = ctx.sources.add(h)
         parts.append(f"**{h.title}** ({CITIES[h.city]} · {CATEGORIES[h.category]}): {_first_sentences(h.snippet)} [{n}]")
     return "\n\n".join(parts)
+
+async def run_agent(
+    question: str,
+    history: list[dict],
+    ctx: ToolContext,
+    llm: Optional[LLM] = None,
+    max_rounds: int = 3,
+) -> AsyncIterator[dict]:
+    """Olay üretir: mode, notice, tool, token, sources, done. `llm=None` çevrimdışı moddur."""
+    history = [h for h in history if h.get("role") in ("user", "assistant")][-HISTORY_LIMIT:]
+    if llm is not None:
+        emitted = False
+        try:
+            yield {"event": "mode", "data": {"mode": "llm"}}
+            messages = [{"role": "system", "content": SYSTEM_PROMPT}, *history,
+                        {"role": "user", "content": question}]
+            for round_ in range(max_rounds + 1):
+                text, calls = "", ()
+                tools = TOOL_SCHEMAS if round_ < max_rounds else None
+                async for ev in llm.stream(messages, tools):
+                    if ev.kind == "token":
+                        text += ev.text
+                        emitted = True
+                        yield {"event": "token", "data": {"t": ev.text}}
+                    elif ev.kind == "tool_calls":
+                        calls = ev.calls
+                if not calls:
+                    break
+                messages.append({"role": "assistant", "content": text or None, "tool_calls": [
+                    {"id": c.id, "type": "function", "function": {"name": c.name, "arguments": c.arguments}}
+                    for c in calls]})
+                for c in calls:
+                    yield {"event": "tool", "data": {"name": c.name, "arguments": c.arguments}}
+                    messages.append({"role": "tool", "tool_call_id": c.id, "content": run_tool(ctx, c.name, c.arguments)})
+            yield {"event": "sources", "data": ctx.sources.to_list()}
+            yield {"event": "done", "data": {"mode": "llm"}}
+            return
+        except LLMError as exc:
+            if emitted:
+                yield {"event": "error", "data": {"message": str(exc)}}
+                return
+            yield {"event": "notice", "data": {"message": "Dil modeline ulaşılamadı; kaynaklardan doğrudan yanıt veriliyorum."}}
+
+    yield {"event": "mode", "data": {"mode": "offline"}}
+    for piece in _pieces(offline_answer(question, history, ctx)):
+        yield {"event": "token", "data": {"t": piece}}
+    yield {"event": "sources", "data": ctx.sources.to_list()}
+    yield {"event": "done", "data": {"mode": "offline"}}
