@@ -16,9 +16,10 @@ def test_tokens_drop_stopwords_and_punctuation():
 
 
 def test_stem_groups_inflected_forms():
-    assert stem("kebap") == stem("kebabi") == stem("kebapci") == "kebap"
+    assert stem("kebap") == stem("kebabi") == stem("kebapci") == "keba"
+    assert stem("cami") == stem("camii") == stem("camisi") == "cami"
     assert stem("side") == "side"
-    assert stem("kulturportali") == "kultu"
+    assert stem("kulturportali") == "kult"
 
 
 @pytest.mark.parametrize("raw,expected", [

@@ -30,7 +30,7 @@ def tokens(text: str) -> list[str]:
     return [t for t in _WORD.findall(fold(text)) if t not in STOPWORDS and len(t) > 1]
 
 
-def stem(token: str, keep: int = 5) -> str:
+def stem(token: str, keep: int = 4) -> str:
     """Çok kaba bir kök yaklaşımı: uzun sözcükleri ilk `keep` harfe kısaltır.
 
     Türkçe sondan eklemeli olduğundan 'kebap', 'kebabı', 'kebapçı' gibi biçimleri
