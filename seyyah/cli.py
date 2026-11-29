@@ -39,3 +39,21 @@ def cmd_stats(_: argparse.Namespace) -> int:
     for key, n in sorted(stats["by_city_category"].items()):
         print(f"  {key:<18} {n}")
     return 0
+
+def cmd_eval(args: argparse.Namespace) -> int:
+    from .evaluate import DEFAULT_QA, evaluate, load_cases
+
+    db = Database.build()
+    sets = [("qa", DEFAULT_QA), ("qa_hard", DEFAULT_QA.with_name("qa_hard.json"))]
+    if args.file:
+        sets = [(Path(args.file).stem, Path(args.file))]
+    print(f"{'set':<9}{'mod':<8}{'n':>4}{'hit@1':>8}{'hit@3':>8}{'hit@5':>8}{'MRR':>8}")
+    for name, path in sets:
+        cases = load_cases(path)
+        for label, intent in (("düz", False), ("niyet", True)):
+            r = evaluate(db, cases, use_intent=intent)
+            print(f"{name:<9}{label:<8}{r.total:>4}{r.hit1:>8.3f}{r.hit3:>8.3f}{r.hit5:>8.3f}{r.mrr:>8.3f}")
+            if args.verbose and intent:
+                for f in r.failures:
+                    print(f"   ✗ {f['q']} -> {f['got']} (beklenen: {f['expect']})")
+    return 0
