@@ -1,0 +1,84 @@
+"""HTTP API: arama, akışlı sohbet (SSE) ve gezi planı."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict
+from typing import Literal, Optional
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, Field
+
+from . import __version__
+from .agent import run_agent
+from .config import CATEGORIES, CITIES, Settings
+from .db import Database
+from .llm import OpenAIClient
+from .planner import plan_trip
+from .ratelimit import DailyCap, RateLimiter
+from .search import Hit, browse, search
+from .tools import SourceBook, ToolContext
+
+
+def create_app(settings: Optional[Settings] = None, db: Optional[Database] = None, llm=None) -> FastAPI:
+    """`llm` verilmezse OPENAI_API_KEY + SEYYAH_LLM_MODEL varsa oluşturulur; yoksa çevrimdışı moddur."""
+    settings = settings or Settings.from_env()
+    db = db or Database.build()
+    if llm is None and settings.openai_api_key and settings.llm_model:
+        llm = OpenAIClient(settings.openai_api_key, settings.openai_base_url, settings.llm_model)
+
+    app = FastAPI(title="Seyyah API", version=__version__,
+                  description="İstanbul, Antalya ve Elazığ için kaynak atıflı seyahat asistanı.")
+    app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins),
+                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+    app.state.db, app.state.llm, app.state.settings = db, llm, settings
+    chat_limiter = RateLimiter(settings.rate_limit_per_min)
+    api_limiter = RateLimiter(settings.rate_limit_per_min * 6)
+    daily_cap = DailyCap(settings.daily_llm_cap)
+
+    def client_ip(request: Request) -> str:
+        forwarded = request.headers.get("x-forwarded-for")
+        return forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "?")
+
+    def limit(limiter: RateLimiter, request: Request) -> None:
+        ip = client_ip(request)
+        if not limiter.allow(ip):
+            raise HTTPException(429, "Çok fazla istek. Lütfen biraz bekleyin.",
+                                headers={"Retry-After": str(limiter.retry_after(ip))})
+
+    def hit_json(h: Hit) -> dict:
+        d = asdict(h)
+        d.update(city_name=CITIES[h.city], category_name=CATEGORIES[h.category])
+        return d
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok", "version": __version__, "mode": "llm" if llm else "offline",
+                "model": settings.llm_model if llm else None, "entries": db.stats()["entries"]}
+
+    @app.get("/api/cities")
+    def cities():
+        stats = db.stats()["by_city_category"]
+        return {
+            "cities": [{"key": k, "name": v, "counts": {c: stats.get(f"{k}/{c}", 0) for c in CATEGORIES}}
+                       for k, v in CITIES.items()],
+            "categories": [{"key": k, "name": v} for k, v in CATEGORIES.items()],
+        }
+
+    @app.get("/api/entries/{entry_id}")
+    def entry(entry_id: int):
+        row = db.get_entry(entry_id)
+        if row is None:
+            raise HTTPException(404, "Kayıt bulunamadı.")
+        return {"id": row["id"], "title": row["title"], "text": row["text"], "url": row["source_url"],
+                "city": row["city"], "city_name": CITIES[row["city"]],
+                "category": row["category"], "category_name": CATEGORIES[row["category"]]}
+
+    return app
+
+
+def app_factory() -> FastAPI:
+    """`uvicorn seyyah.api:app_factory --factory`"""
+    return create_app()
