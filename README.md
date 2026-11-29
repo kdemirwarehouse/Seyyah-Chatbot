@@ -93,3 +93,18 @@ flowchart LR
 4. Arayüz akışı okur, `[n]` atıflarını kaynak kartlarına bağlar.
 
 Ayrıntı: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+## Kalite: ölçülen sonuçlar
+
+```bash
+python -m seyyah eval -v
+```
+
+| Set | Mod | hit@1 | hit@3 | MRR |
+|---|---|---|---|---|
+| 45 doğal soru | düz BM25 | 0.82 | 0.96 | 0.89 |
+| 45 doğal soru | **+ niyet süzgeci** | **1.00** | **1.00** | **1.00** |
+| 15 dolaylı soru *(ayar yapılmadı)* | düz BM25 | 0.60 | 0.73 | 0.66 |
+| 15 dolaylı soru *(ayar yapılmadı)* | + niyet süzgeci | 0.53 | 0.67 | 0.61 |
+
+> **Dürüst okuma:** 45 soruluk sette %100, genelleme iddiası değildir; sorular başlıklara bakılarak yazıldı ve bazı ayarlar bu sette yapıldı. Asıl bulgu düz BM25'e göre kazançtır. Dolaylı anlatımlarda ("Bizans'tan kalma yeraltı su deposu") sözcük tabanlı arama zorlanır ve niyet süzgeci orada yardımcı olmaz. Nedenleri soru soru [docs/EVAL.md](docs/EVAL.md)'de; sonraki adım anlamsal (embedding) aramadır.
