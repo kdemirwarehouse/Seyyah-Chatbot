@@ -158,3 +158,18 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
 .stop p { font-size: 0.86rem; color: var(--muted); }
 .stop a { font-size: 0.82rem; font-weight: 600; }
 .badge-ref { font-size: 0.75rem; background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 0 6px; margin-left: 6px; font-weight: 700; }
+
+.prose { display: grid; gap: 14px; max-width: 70ch; }
+.prose h1 { font-size: 2rem; margin-bottom: 4px; }
+.prose h2 { font-size: 1.25rem; margin-top: 12px; }
+.prose ul { margin: 0; padding-left: 1.2em; }
+.prose li + li { margin-top: 4px; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.table th, .table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.table th { color: var(--muted); font-weight: 600; }
+@media (max-width: 560px) {
+  .brand small { display: none; }
+  .nav a { padding: 8px 10px; font-size: 0.88rem; }
+  .sources { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
