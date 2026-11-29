@@ -12,7 +12,7 @@ def test_fold_handles_turkish_letters(raw, expected):
 
 
 def test_tokens_drop_stopwords_and_punctuation():
-    assert tokens("Antalya'da ne yenir? Kebap önerir misin!") == ["antalya", "yenir", "kebap"]
+    assert tokens("Antalya'da ne yenir? Kebap önerir misin!") == ["antalya", "kebap"]
 
 
 def test_stem_groups_inflected_forms():

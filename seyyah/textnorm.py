@@ -14,7 +14,10 @@ _WORD = re.compile(r"[a-z0-9]+")
 STOPWORDS = frozenset(
     "ve veya ile icin bir bu su o de da mi mu ne nedir neler nerede nasil hangi en cok daha gibi"
     " var yok olan olarak ama ya ki mi ben bana bize bence lutfen tavsiye oner onerir misin musun"
-    " bul bulunur bulunan anlat anlatir soyle hakkinda dair".split()
+    " bul bulunur bulunan anlat anlatir soyle hakkinda dair"
+    # niyet sözcükleri: kategori/şehir süzgecini belirler, aranacak terim değildir
+    " peki yenir yenilir yiyecek yemek yemekler alinir hediye hediyelik gezilir gezilecek gorulur gorulecek"
+    " nereleri neresi nereye gezmeliyim gezmek istiyorum".split()
 )
 
 
