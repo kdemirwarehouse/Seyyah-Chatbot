@@ -159,3 +159,31 @@ Araçlar: `search_guide_tool`, `plan_trip`, `list_cities`. Yanıtlar kaynak bağ
 | **Web** | Vercel | Depoyu içe aktarın, **Root Directory = `web`**, `NEXT_PUBLIC_API_URL` = Railway adresi |
 
 Adım adım rehber, ortam değişkenleri ve maliyet notları: **[docs/DEPLOY.md](docs/DEPLOY.md)**.
+
+## Proje yapısı
+
+```
+seyyah/        Python paketi: ingest, textnorm, db (SQLite FTS5), search, retrieval, intent,
+               planner, tools, llm, agent, api, ratelimit, mcp_server, evaluate, cli
+web/           Next.js (TypeScript): akışlı sohbet, atıf bağlantıları, gezi planı
+data/          Kültür Portalı metinleri (şehir × kategori)
+eval/          Erişim değerlendirme setleri
+tests/         70 Python testi · web/lib: 16 Vitest testi
+docs/          ARCHITECTURE · EVAL · DEPLOY
+```
+
+```bash
+python -m pytest            # API: 70 test
+cd web && npm test          # arayüz yardımcıları: 16 test
+python -m seyyah eval       # erişim kalitesi
+```
+
+CI; Python 3.10–3.12'de testleri, web için tip denetimi + test + derlemeyi çalıştırır.
+
+## Yol haritası
+
+- [ ] Anlamsal arama (embedding) ile hibrit sıralama; `qa_hard` karşılaştırma ölçütü
+- [ ] Niyet süzgecini katı elemeden sıralama ağırlığına çevirme
+- [ ] Daha fazla şehir (veri hazırlama hattı hazır: `data/<kategori>/<şehir>_<kategori>.txt`)
+- [ ] Kayıtlara konum eklenip plan rotalarının mesafeye göre optimize edilmesi
+- [ ] Çok kopyalı dağıtım için Redis tabanlı hız sınırı
