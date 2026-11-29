@@ -47,3 +47,11 @@ class ToolContext:
 def _line(ctx: ToolContext, hit: Hit) -> str:
     n = ctx.sources.add(hit)
     return f"[{n}] {hit.title} ({CITIES[hit.city]} · {CATEGORIES[hit.category]}): {hit.snippet}"
+
+def search_guide(ctx: ToolContext, query: str, city: Optional[str] = None, category: Optional[str] = None) -> str:
+    city = city if city in CITIES else None
+    category = category if category in CATEGORIES else None
+    result = retrieve(ctx.db, query, city=city, category=category, limit=4)
+    if not result.hits:
+        return "Bu soru için kaynaklarda eşleşen bilgi bulunamadı."
+    return "\n\n".join(_line(ctx, h) for h in result.hits)
