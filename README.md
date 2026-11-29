@@ -108,3 +108,45 @@ python -m seyyah eval -v
 | 15 dolaylı soru *(ayar yapılmadı)* | + niyet süzgeci | 0.53 | 0.67 | 0.61 |
 
 > **Dürüst okuma:** 45 soruluk sette %100, genelleme iddiası değildir; sorular başlıklara bakılarak yazıldı ve bazı ayarlar bu sette yapıldı. Asıl bulgu düz BM25'e göre kazançtır. Dolaylı anlatımlarda ("Bizans'tan kalma yeraltı su deposu") sözcük tabanlı arama zorlanır ve niyet süzgeci orada yardımcı olmaz. Nedenleri soru soru [docs/EVAL.md](docs/EVAL.md)'de; sonraki adım anlamsal (embedding) aramadır.
+
+## MCP sunucusu
+
+Asistanın araçlarını Claude Desktop / Cursor gibi istemcilere açın:
+
+```bash
+pip install -e ".[mcp]"
+```
+
+```json
+{
+  "mcpServers": {
+    "seyyah": { "command": "python", "args": ["-m", "seyyah.mcp_server"] }
+  }
+}
+```
+
+Araçlar: `search_guide_tool`, `plan_trip`, `list_cities`. Yanıtlar kaynak bağlantılarıyla gelir.
+
+## API
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| `GET` | `/health` | Sürüm, mod (`llm`/`offline`), kayıt sayısı |
+| `GET` | `/api/cities` | Şehirler, kategoriler, kayıt sayıları |
+| `GET` | `/api/search?q=&city=&category=` | Atıflı arama sonuçları |
+| `GET` | `/api/entries/{id}` | Tam kayıt ve kaynak bağlantısı |
+| `POST` | `/api/plan` | `{city, days, interests}` → gün gün plan |
+| `POST` | `/api/chat` | `{message, history}` → **SSE**: `mode`, `notice`, `tool`, `token`, `sources`, `done` |
+
+## Yapılandırma
+
+| Değişken | Varsayılan | Açıklama |
+|---|---|---|
+| `OPENAI_API_KEY` | – | Verilirse (model adıyla birlikte) LLM modu açılır |
+| `SEYYAH_LLM_MODEL` | – | Kullanılacak model adı (anahtarla birlikte zorunlu) |
+| `OPENAI_BASE_URL` | OpenAI | OpenAI uyumlu başka sağlayıcı |
+| `SEYYAH_DAILY_LLM_CAP` | `500` | Günlük toplam LLM isteği sınırı |
+| `SEYYAH_RATE_LIMIT` | `20` | IP başına dakikada sohbet isteği |
+| `SEYYAH_CORS_ORIGINS` | `*` | İzinli arayüz adresleri (virgülle) |
+| `SEYYAH_DATA_DIR` | `data/` | Veri klasörü |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | *(web)* API adresi |
