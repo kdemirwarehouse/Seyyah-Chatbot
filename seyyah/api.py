@@ -88,6 +88,24 @@ def create_app(settings: Optional[Settings] = None, db: Optional[Database] = Non
         hits = search(db, q, city, category, limit_) if q.strip() else browse(db, city, category, limit_)
         return {"query": q, "results": [hit_json(h) for h in hits]}
 
+    class PlanRequest(BaseModel):
+        city: Literal["istanbul", "antalya", "elazig"]
+        days: int = Field(2, ge=1, le=7)
+        interests: str = Field("", max_length=200)
+
+    @app.post("/api/plan")
+    def plan_endpoint(body: PlanRequest, request: Request):
+        limit(api_limiter, request)
+        plan = plan_trip(db, body.city, body.days, body.interests)
+        book = SourceBook()
+        days = [{"day": d.day,
+                 "places": [{**hit_json(h), "ref": book.add(h)} for h in d.places],
+                 "food": {**hit_json(d.food), "ref": book.add(d.food)} if d.food else None}
+                for d in plan.days]
+        gift = {**hit_json(plan.gift), "ref": book.add(plan.gift)} if plan.gift else None
+        return {"city": body.city, "city_name": CITIES[body.city], "days": days, "gift": gift,
+                "note": plan.note, "sources": book.to_list()}
+
     return app
 
 
