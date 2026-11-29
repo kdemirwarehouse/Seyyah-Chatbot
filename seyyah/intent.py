@@ -23,6 +23,12 @@ _CATEGORY_WORDS = {
 _DAYS = re.compile(r"(\d+)\s*(?:gun|günlük|gunluk)")
 
 
+def _mentions(folded: str, alias: str) -> bool:
+    """Uzun adlar ek alabilir (antalyada), kısa adlar ('side', 'kas') yalnızca tam sözcük olarak eşleşir."""
+    tail = "" if len(alias) >= 6 else r"(?![a-z])"
+    return re.search(rf"(?<![a-z]){re.escape(alias)}{tail}", folded) is not None
+
+
 def detect_city(text: str) -> Optional[str]:
     """Metinde tek bir şehir (veya şehre ait bilinen bir yer) geçiyorsa onu döndürür."""
     folded = " " + fold(text) + " "
@@ -30,7 +36,7 @@ def detect_city(text: str) -> Optional[str]:
         city
         for city, aliases in _CITY_ALIASES.items()
         for alias in aliases
-        if re.search(rf"(?<![a-z]){re.escape(alias)}", folded)
+        if _mentions(folded, alias)
     }
     return found.pop() if len(found) == 1 else None
 
