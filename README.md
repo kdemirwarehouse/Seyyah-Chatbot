@@ -27,3 +27,16 @@
 - **Maliyet kontrolü.** Günlük LLM kotası ve IP başına hız sınırı vardır; kota dolunca kaynak moduna düşer.
 - **Ölçülür.** Erişim kalitesi 60 soruluk değerlendirme setiyle ölçülür, sınırlar [açıkça yazılıdır](docs/EVAL.md).
 - **Hafif.** Docker imajı ≈ 210 MB; torch ve vektör veritabanı gerektirmez (eski sürüm sentence-transformers + ChromaDB kullanıyordu).
+
+## Özellikler
+
+| | |
+|---|---|
+| 💬 **Akışlı sohbet** | SSE ile token token yanıt, durdurma, örnek sorular, `?q=` ile paylaşılabilir soru bağlantıları |
+| 🔗 **Kaynak atıfları** | `[n]` → kaynak kartı → Kültür Portalı bağlantısı |
+| 🗺️ **Gezi planı** | Şehir + gün + ilgi alanı → her gün için yerler, bir yemek, hediyelik; `/plan?city=antalya&days=2&interests=şelale` bağlantısıyla paylaşılır |
+| 🤖 **Ajan** | `search_guide` ve `plan_trip` araçlarını çağıran döngü; LLM hatasında otomatik kaynak moduna düşme |
+| 🔌 **MCP sunucusu** | Aynı araçlar Claude Desktop, Cursor gibi MCP istemcilerinde kullanılır |
+| 🔍 **Türkçe arama** | ı/İ, ğ, ş katlama, kök yaklaşımı, cümle-duyarlı parçalama, SQLite FTS5 BM25 |
+| 🛡️ **Güvenlik** | Hız sınırı, günlük LLM kotası, girdi sınırları, HTML enjeksiyonuna karşı güvenli çıktı |
+| 🌗 **Arayüz** | Koyu/açık tema, klavye ve ekran okuyucu uyumu, mobil |
