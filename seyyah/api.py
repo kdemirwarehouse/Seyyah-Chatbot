@@ -76,6 +76,18 @@ def create_app(settings: Optional[Settings] = None, db: Optional[Database] = Non
                 "city": row["city"], "city_name": CITIES[row["city"]],
                 "category": row["category"], "category_name": CATEGORIES[row["category"]]}
 
+    @app.get("/api/search")
+    def search_endpoint(
+        request: Request,
+        q: str = Query("", max_length=200),
+        city: Optional[Literal["istanbul", "antalya", "elazig"]] = None,
+        category: Optional[Literal["history", "places", "foods", "gift"]] = None,
+        limit_: int = Query(8, alias="limit", ge=1, le=20),
+    ):
+        limit(api_limiter, request)
+        hits = search(db, q, city, category, limit_) if q.strip() else browse(db, city, category, limit_)
+        return {"query": q, "results": [hit_json(h) for h in hits]}
+
     return app
 
 
