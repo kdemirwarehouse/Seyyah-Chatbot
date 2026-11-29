@@ -36,7 +36,11 @@ def stem(token: str, keep: int = 5) -> str:
     Türkçe sondan eklemeli olduğundan 'kebap', 'kebabı', 'kebapçı' gibi biçimleri
     ortak bir önek altında toplamak için kullanılır. (Tam bir morfolojik çözümleyici değildir.)
     """
-    return token if len(token) <= keep else token[:keep]
+    if len(token) <= keep:
+        return token
+    head = token[:keep]
+    # ünsüz yumuşaması: kebap -> kebabı, kitap -> kitabı, ağaç gibi (b/d/g -> p/t/k)
+    return head[:-1] + {"b": "p", "d": "t", "g": "k"}.get(head[-1], head[-1])
 
 
 def title_case_tr(text: str) -> str:
