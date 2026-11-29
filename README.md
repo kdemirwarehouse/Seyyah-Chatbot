@@ -187,3 +187,11 @@ CI; Python 3.10–3.12'de testleri, web için tip denetimi + test + derlemeyi ç
 - [ ] Daha fazla şehir (veri hazırlama hattı hazır: `data/<kategori>/<şehir>_<kategori>.txt`)
 - [ ] Kayıtlara konum eklenip plan rotalarının mesafeye göre optimize edilmesi
 - [ ] Çok kopyalı dağıtım için Redis tabanlı hız sınırı
+
+## Veri ve lisans
+
+- **Kod:** MIT ([LICENSE](LICENSE)).
+- **İçerik:** `data/` altındaki metinler T.C. Kültür ve Turizm Bakanlığı [Türkiye Kültür Portalı](https://www.kulturportali.gov.tr/) sayfalarından derlenmiştir; her kaydın kaynak bağlantısı saklanır ve arayüzde gösterilir. İçeriğin hakları kaynağına aittir; yeniden dağıtım ve ticari kullanım öncesinde kaynağın kullanım koşullarını kontrol edin.
+- **Eski sürüm:** Flask + ChromaDB + sentence-transformers tabanlı ilk sürüm [`v0.1-flask`](../../tree/v0.1-flask) etiketinde durur.
+
+**Kadir** · [@kdemirwarehouse](https://github.com/kdemirwarehouse)
