@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, postPlan } from "@/lib/api";
 import type { CityKey, PlanPlace, TripPlan } from "@/lib/types";
 
@@ -37,12 +37,11 @@ export function Planner() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function generate(next: { city: CityKey; days: number; interests: string }) {
     setBusy(true);
     setError(null);
     try {
-      setPlan(await postPlan({ city, days, interests: interests.trim() }));
+      setPlan(await postPlan({ ...next, interests: next.interests.trim() }));
     } catch (err) {
       setPlan(null);
       setError(err instanceof ApiError ? err.message : "Plan oluşturulamadı.");
@@ -50,6 +49,28 @@ export function Planner() {
       setBusy(false);
     }
   }
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    void generate({ city, days, interests });
+  }
+
+  // /plan?city=antalya&days=2&interests=şelale bağlantısı planı otomatik oluşturur.
+  const auto = useRef(false);
+  useEffect(() => {
+    if (auto.current) return;
+    auto.current = true;
+    const q = new URLSearchParams(window.location.search);
+    const c = q.get("city") as CityKey | null;
+    if (!c || !CITIES.some((x) => x.key === c)) return;
+    const d = Math.min(5, Math.max(1, Number(q.get("days")) || 2));
+    const i = (q.get("interests") ?? "").slice(0, 200);
+    setCity(c);
+    setDays(d);
+    setInterests(i);
+    void generate({ city: c, days: d, interests: i });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div>
