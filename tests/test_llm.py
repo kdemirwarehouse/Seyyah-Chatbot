@@ -13,7 +13,7 @@ def sse(*chunks):
 
 
 def client_for(handler):
-    return OpenAIClient("sk-secret", model="m", http=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    return OpenAIClient("sk-secret", "https://llm.example.test/v1", model="m", http=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
 
 
 async def collect(client, **kw):
