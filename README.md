@@ -72,3 +72,24 @@ export SEYYAH_LLM_MODEL=<kullanmak-istediğiniz-model>
 export OPENAI_BASE_URL=https://.../v1
 python -m seyyah serve
 ```
+
+## Nasıl çalışır?
+
+```mermaid
+flowchart LR
+    U([Kullanıcı]) --> W["Next.js (Vercel)"]
+    W -- "SSE" --> A["FastAPI (Railway)"]
+    A --> G{{"Ajan"}}
+    G -- "araç çağrısı" --> T["search_guide · plan_trip"]
+    T --> R["niyet + BM25"] --> D[("SQLite FTS5")]
+    G -. "anahtar varsa" .-> L["LLM"]
+    G -- "yoksa" --> O["kaynaktan alıntı"]
+    M(["MCP istemcileri"]) --> S["MCP sunucusu"] --> T
+```
+
+1. Sorudan **şehir ve kategori** (tarih / gezilecek yer / yemek / hediyelik) çıkarılır.
+2. **BM25** (SQLite FTS5) Türkçe'ye göre normalleştirilmiş kayıt parçalarını sıralar.
+3. **Ajan** bulunan kaynakları numaralar; model yalnızca bunlara dayanarak yazar ya da kaynak modu alıntı yapar.
+4. Arayüz akışı okur, `[n]` atıflarını kaynak kartlarına bağlar.
+
+Ayrıntı: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
