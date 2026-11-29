@@ -1,0 +1,17 @@
+[
+  {"q": "Bizans döneminden kalma yeraltı su deposunu görmek istiyorum", "expect": ["Yerebatan Sarnıcı"]},
+  {"q": "Boğaz'ın ortasında efsanesi olan küçük bir kule", "expect": ["Kız Kulesi"]},
+  {"q": "Osmanlı padişahlarının son dönemde yaşadığı deniz kıyısındaki saray", "expect": ["Dolmabahçe Sarayı", "Beylerbeyi Sarayı"]},
+  {"q": "Altın Boynuz manzaralı tepe kahvesi", "expect": ["Pierre Loti Kahvesi"]},
+  {"q": "Roma döneminden kalma tiyatrosu olan liman kenti", "expect": ["Side Antik Kenti", "Perge Antik Kenti", "Phaselis Antik Kenti"]},
+  {"q": "Akdeniz kıyısında yüzülebilen kıyıya dökülen şelale", "expect": ["Düden Şelalesi", "Manavgat Şelalesi", "Kurşunlu Şelalesi"]},
+  {"q": "Selçuklu döneminden kalma kervan konaklama yeri", "expect": ["Evdir Han", "Kırkgöz Han", "Alara Han", "Kargıhan"]},
+  {"q": "Doğu Anadolu'da barajla oluşmuş büyük göl", "expect": ["Keban Baraj Gölü", "Hazar Gölü"]},
+  {"q": "Kızılırmak vadisi yerine Fırat havzasında bir ortaçağ kalesi", "expect": ["Harput Kalesi"]},
+  {"q": "Sıcak su ile şifa arayanlar nereye gitmeli", "expect": ["Golan Kaplıcaları"]},
+  {"q": "Yufka ile yapılan etli hamur işi", "expect": ["Toros Böreği", "Sarıyer Böreği", "Kokoşka"]},
+  {"q": "Üzüm pekmezi ve cevizli kış tatlısı hediye", "expect": ["Orcik", "Elazığ Orcik Şekeri"]},
+  {"q": "El dokuması evde kullanılan zemin örtüsü", "expect": ["Döşemealtı Halısı", "Gılamık Dokuma", "Halı"]},
+  {"q": "Kokulu mutfak malzemesi olarak alınabilecek hediyelik", "expect": ["Baharat"]},
+  {"q": "Mısır'dan gelen ürünlerin satıldığı tarihi çarşı", "expect": ["Mısır Çarşısı"]}
+]
