@@ -106,6 +106,34 @@ def create_app(settings: Optional[Settings] = None, db: Optional[Database] = Non
         return {"city": body.city, "city_name": CITIES[body.city], "days": days, "gift": gift,
                 "note": plan.note, "sources": book.to_list()}
 
+    class Turn(BaseModel):
+        role: Literal["user", "assistant"]
+        content: str = Field(max_length=4000)
+
+    class ChatRequest(BaseModel):
+        message: str = Field(min_length=1, max_length=1000)
+        history: list[Turn] = Field(default_factory=list, max_length=20)
+
+    def sse(event: str, data) -> str:
+        return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+    @app.post("/api/chat")
+    async def chat(body: ChatRequest, request: Request):
+        limit(chat_limiter, request)
+        use_llm = llm if (llm is not None and daily_cap.try_consume()) else None
+        quota_hit = llm is not None and use_llm is None
+
+        async def events():
+            if quota_hit:
+                yield sse("notice", {"message": "Günlük dil modeli kotası doldu; kaynaklardan doğrudan yanıt veriyorum."})
+            ctx = ToolContext(db)
+            history = [t.model_dump() for t in body.history]
+            async for ev in run_agent(body.message.strip(), history, ctx, use_llm):
+                yield sse(ev["event"], ev["data"])
+
+        return StreamingResponse(events(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
     return app
 
 
