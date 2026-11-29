@@ -22,6 +22,22 @@ from .search import Hit, browse, search
 from .tools import SourceBook, ToolContext
 
 
+class PlanRequest(BaseModel):
+    city: Literal["istanbul", "antalya", "elazig"]
+    days: int = Field(2, ge=1, le=7)
+    interests: str = Field("", max_length=200)
+
+
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=4000)
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=1000)
+    history: list[Turn] = Field(default_factory=list, max_length=20)
+
+
 def create_app(settings: Optional[Settings] = None, db: Optional[Database] = None, llm=None) -> FastAPI:
     """`llm` verilmezse OPENAI_API_KEY + SEYYAH_LLM_MODEL varsa oluşturulur; yoksa çevrimdışı moddur."""
     settings = settings or Settings.from_env()
@@ -88,11 +104,6 @@ def create_app(settings: Optional[Settings] = None, db: Optional[Database] = Non
         hits = search(db, q, city, category, limit_) if q.strip() else browse(db, city, category, limit_)
         return {"query": q, "results": [hit_json(h) for h in hits]}
 
-    class PlanRequest(BaseModel):
-        city: Literal["istanbul", "antalya", "elazig"]
-        days: int = Field(2, ge=1, le=7)
-        interests: str = Field("", max_length=200)
-
     @app.post("/api/plan")
     def plan_endpoint(body: PlanRequest, request: Request):
         limit(api_limiter, request)
@@ -105,14 +116,6 @@ def create_app(settings: Optional[Settings] = None, db: Optional[Database] = Non
         gift = {**hit_json(plan.gift), "ref": book.add(plan.gift)} if plan.gift else None
         return {"city": body.city, "city_name": CITIES[body.city], "days": days, "gift": gift,
                 "note": plan.note, "sources": book.to_list()}
-
-    class Turn(BaseModel):
-        role: Literal["user", "assistant"]
-        content: str = Field(max_length=4000)
-
-    class ChatRequest(BaseModel):
-        message: str = Field(min_length=1, max_length=1000)
-        history: list[Turn] = Field(default_factory=list, max_length=20)
 
     def sse(event: str, data) -> str:
         return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
